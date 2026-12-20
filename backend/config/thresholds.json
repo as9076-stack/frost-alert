@@ -1,0 +1,58 @@
+{
+  "_comment": "ASSUMPTION: All numeric thresholds in this file are initial hackathon assumptions and MUST be verified against IMD (India Meteorological Department) or ICAR (CPRI Shimla) potato frost advisories before real-world farmer use.",
+  "_source_status": "to be verified against IMD or ICAR potato advisories",
+  "version": "1.0.0-draft",
+  "night_window": {
+    "_comment": "Hours of the night window in local time (Asia/Kolkata, IST) to inspect for tonight's frost risk. Covers 20:00 (8 PM) today through 08:00 (8 AM) tomorrow inclusive.",
+    "start_hour_local": 20,
+    "end_hour_local": 8,
+    "timezone": "Asia/Kolkata"
+  },
+  "default_crop": "potato",
+  "crops": {
+    "potato": {
+      "_comment": "ASSUMPTION: Ground frost risk rules for potato. Verify critical air/canopy temperatures and stage sensitivity with ICAR-CPRI / IMD advisories.",
+      "temperature_c": {
+        "_comment": "Screen-level (2m) air temperature thresholds in Celsius. Ground/canopy temperature can be 2-4 C colder on calm clear nights.",
+        "high_risk_max_c": 2.0,
+        "medium_risk_max_c": 4.5,
+        "cool_watch_max_c": 7.0
+      },
+      "soil_temperature_0cm_c": {
+        "_comment": "Optional surface soil temperature indicator (used only as supporting context/reason when returned by Open-Meteo).",
+        "frost_watch_max_c": 2.0
+      },
+      "dew_point_depression_c": {
+        "_comment": "Difference (temperature_2m - dew_point_2m). Smaller gap means moist air near condensation/frost point.",
+        "close_max_c": 2.5,
+        "moderate_max_c": 4.5
+      },
+      "wind_speed_kmh": {
+        "_comment": "Wind speed at 10m in km/h (Open-Meteo default unit). Calm air allows cold air pooling and radiative frost.",
+        "calm_max_kmh": 8.0,
+        "light_max_kmh": 14.0
+      },
+      "cloud_cover_pct": {
+        "_comment": "Percentage cloud cover. Clear skies let ground heat escape rapidly at night (radiative cooling).",
+        "clear_max_pct": 25.0,
+        "partly_cloudy_max_pct": 55.0
+      },
+      "scoring": {
+        "_comment": "ASSUMPTION: Point-based combination so temperature dominates while dew point, wind, and clear sky adjust risk upward or downward.",
+        "temp_high_points": 5,
+        "temp_medium_points": 3,
+        "temp_watch_points": 1,
+        "dew_close_points": 2,
+        "dew_moderate_points": 1,
+        "wind_calm_points": 2,
+        "wind_light_points": 1,
+        "sky_clear_points": 2,
+        "sky_partly_cloudy_points": 1,
+        "level_high_min_score": 9,
+        "level_medium_min_score": 4,
+        "hard_high_temp_max_c": 0.5,
+        "hard_low_temp_min_c": 8.0
+      }
+    }
+  }
+}

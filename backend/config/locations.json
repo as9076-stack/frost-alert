@@ -1,0 +1,80 @@
+{
+  "_comment": "Single config file for Frost Alert locations. Region: Western Uttar Pradesh potato belt (winter radiative frost prone). Edit or add entries with latitude, longitude, name_en, and name_hi.",
+  "region_en": "Western Uttar Pradesh",
+  "region_hi": "पश्चिमी उत्तर प्रदेश",
+  "timezone": "Asia/Kolkata",
+  "locations": [
+    {
+      "id": "agra",
+      "name_en": "Agra",
+      "name_hi": "आगरा",
+      "district": "Agra",
+      "state": "Uttar Pradesh",
+      "latitude": 27.1767,
+      "longitude": 78.0081
+    },
+    {
+      "id": "aligarh",
+      "name_en": "Aligarh",
+      "name_hi": "अलीगढ़",
+      "district": "Aligarh",
+      "state": "Uttar Pradesh",
+      "latitude": 27.8974,
+      "longitude": 78.0880
+    },
+    {
+      "id": "hathras",
+      "name_en": "Hathras",
+      "name_hi": "हाथरस",
+      "district": "Hathras",
+      "state": "Uttar Pradesh",
+      "latitude": 27.5950,
+      "longitude": 78.0510
+    },
+    {
+      "id": "etah",
+      "name_en": "Etah",
+      "name_hi": "एटा",
+      "district": "Etah",
+      "state": "Uttar Pradesh",
+      "latitude": 27.5586,
+      "longitude": 78.6656
+    },
+    {
+      "id": "meerut",
+      "name_en": "Meerut",
+      "name_hi": "मेरठ",
+      "district": "Meerut",
+      "state": "Uttar Pradesh",
+      "latitude": 28.9845,
+      "longitude": 77.7064
+    },
+    {
+      "id": "muzaffarnagar",
+      "name_en": "Muzaffarnagar",
+      "name_hi": "मुज़फ्फरनगर",
+      "district": "Muzaffarnagar",
+      "state": "Uttar Pradesh",
+      "latitude": 29.4727,
+      "longitude": 77.7085
+    },
+    {
+      "id": "saharanpur",
+      "name_en": "Saharanpur",
+      "name_hi": "सहारनपुर",
+      "district": "Saharanpur",
+      "state": "Uttar Pradesh",
+      "latitude": 29.9680,
+      "longitude": 77.5510
+    },
+    {
+      "id": "bijnor",
+      "name_en": "Bijnor",
+      "name_hi": "बिजनौर",
+      "district": "Bijnor",
+      "state": "Uttar Pradesh",
+      "latitude": 29.3732,
+      "longitude": 78.1351
+    }
+  ]
+}

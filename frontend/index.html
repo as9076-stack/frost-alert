@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Frost Alert — पाला चेतावनी</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">❄️</span>
+        <div>
+          <h1 class="brand-title" id="txt-brand">पाला चेतावनी</h1>
+          <p class="brand-sub" id="txt-brand-sub">Frost Alert · Potato (आलू)</p>
+        </div>
+      </div>
+      <div class="lang-toggle" role="group" aria-label="Language selector">
+        <button type="button" id="btn-lang-hi" class="lang-btn active">हिंदी</button>
+        <button type="button" id="btn-lang-en" class="lang-btn">EN</button>
+      </div>
+    </header>
+
+    <main>
+      <div id="error-banner" class="error-banner hidden" role="alert"></div>
+
+      <!-- SCREEN 1: SETUP -->
+      <section id="screen-setup" class="card">
+        <h2 class="section-title" id="txt-setup-title">आज रात पाले का खतरा जांचें</h2>
+        <p class="section-desc" id="txt-setup-desc">
+          अपना शहर/गाँव और फसल चुनें। हम शाम को ही रात 8 से सुबह 8 बजे का अनुमान दिखाते हैं।
+        </p>
+
+        <div class="field-group">
+          <label for="select-location" class="field-label" id="txt-location-label">गाँव या शहर चुनें</label>
+          <select id="select-location" class="field-control"></select>
+        </div>
+
+        <button type="button" id="btn-toggle-manual" class="link-btn">
+          + अक्षांश और देशांतर खुद लिखें (Manual Lat/Lon)
+        </button>
+
+        <div id="manual-coords" class="manual-box hidden">
+          <div class="coord-grid">
+            <div class="field-group">
+              <label for="input-lat" class="field-label" id="txt-lat-label">अक्षांश (Latitude)</label>
+              <input id="input-lat" type="number" step="0.0001" min="-90" max="90" placeholder="27.1767" class="field-control" />
+            </div>
+            <div class="field-group">
+              <label for="input-lon" class="field-label" id="txt-lon-label">देशांतर (Longitude)</label>
+              <input id="input-lon" type="number" step="0.0001" min="-180" max="180" placeholder="78.0081" class="field-control" />
+            </div>
+          </div>
+          <div class="field-group">
+            <label for="input-loc-name" class="field-label" id="txt-loc-name-label">जगह का नाम (वैकल्पिक)</label>
+            <input id="input-loc-name" type="text" maxlength="60" placeholder="मेरा खेत / My Farm" class="field-control" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="select-crop" class="field-label" id="txt-crop-label">फसल</label>
+          <select id="select-crop" class="field-control"></select>
+        </div>
+
+        <button type="button" id="btn-check-live" class="btn btn-primary btn-lg">
+          <span id="txt-check-btn">आज रात की जांच करें</span>
+        </button>
+
+        <button type="button" id="btn-check-demo" class="btn btn-demo btn-lg">
+          <span aria-hidden="true">🧪</span>
+          <span id="txt-demo-btn">डेमो: एक पुरानी ठंडी रात दिखाएं</span>
+        </button>
+
+        <button type="button" id="btn-save-sub" class="btn btn-outline">
+          <span id="txt-sub-btn">शाम 4 बजे के अलर्ट के लिए यह स्थान सहेजें</span>
+        </button>
+        <p id="sub-status" class="status-note hidden"></p>
+
+        <details class="info-box">
+          <summary id="txt-compare-title">यह मेघदूत (Meghdoot) और IMD सलाह से कैसे अलग है?</summary>
+          <ul id="list-compare" class="info-list"></ul>
+        </details>
+      </section>
+
+      <!-- SCREEN 2: RESULT -->
+      <section id="screen-result" class="hidden">
+        <div class="result-nav">
+          <button type="button" id="btn-back" class="btn btn-outline btn-sm">
+            ← <span id="txt-back-btn">स्थान बदलें</span>
+          </button>
+          <button type="button" id="btn-replay-demo" class="btn btn-demo btn-sm">
+            🧪 <span id="txt-replay-btn">Demo Replay</span>
+          </button>
+        </div>
+
+        <div id="demo-banner" class="demo-banner hidden" role="status">
+          <strong>DEMO DATA</strong> — <span id="txt-demo-banner">यह सहेजी गई ठंडी रात का उदाहरण है, लाइव मौसम नहीं।</span>
+        </div>
+
+        <div id="risk-card" class="risk-card risk-low">
+          <div class="risk-top">
+            <span id="risk-badge" class="risk-badge">LOW</span>
+            <span id="risk-location" class="risk-location">—</span>
+          </div>
+          <h2 id="risk-title" class="risk-title">—</h2>
+
+          <div class="temp-row">
+            <div class="temp-main">
+              <span id="risk-temp" class="temp-value">--°C</span>
+              <span id="txt-min-temp-label" class="temp-caption">न्यूनतम अनुमानित तापमान</span>
+            </div>
+            <div class="temp-hour">
+              <span id="risk-hour" class="hour-value">--</span>
+              <span id="txt-hour-label" class="temp-caption">सबसे ठंडा समय</span>
+            </div>
+          </div>
+
+          <div class="metrics-grid" id="metrics-grid"></div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-heading" id="txt-advice-heading">किसान सलाह</h3>
+          <p id="advice-text" class="advice-text"></p>
+          <p id="advice-source" class="meta-note"></p>
+
+          <button type="button" id="btn-play-audio" class="btn btn-audio btn-lg">
+            <span aria-hidden="true">🔊</span>
+            <span id="txt-audio-btn">सलाह ऑडियो में सुनें</span>
+          </button>
+          <audio id="audio-player" class="audio-player hidden" controls></audio>
+          <p id="audio-status" class="meta-note"></p>
+        </div>
+
+        <div class="card">
+          <h3 class="card-heading" id="txt-reasons-heading">यह जोखिम क्यों दिखाया गया?</h3>
+          <ul id="reasons-list" class="reasons-list"></ul>
+          <p id="data-timestamp" class="meta-note"></p>
+        </div>
+
+        <div class="card feedback-card">
+          <h3 class="card-heading" id="txt-feedback-heading">क्या अगली सुबह पाला पड़ा?</h3>
+          <p class="section-desc" id="txt-feedback-desc">
+            आपका जवाब बताता है कि हमारी चेतावनी सही थी या नहीं।
+          </p>
+          <div class="feedback-actions">
+            <button type="button" id="btn-fb-frost" class="btn btn-fb-yes">
+              ❄️ <span id="txt-fb-yes">हाँ, पाला पड़ा</span>
+            </button>
+            <button type="button" id="btn-fb-no" class="btn btn-fb-no">
+              ☀️ <span id="txt-fb-no">नहीं, पाला नहीं पड़ा</span>
+            </button>
+          </div>
+          <p id="feedback-status" class="status-note hidden"></p>
+        </div>
+
+        <div class="disclaimer-box" role="note">
+          ⚠️ <strong id="txt-disclaimer-title">महत्वपूर्ण सूचना:</strong>
+          <span id="txt-disclaimer-body">यह मौसम डेटा पर आधारित एक जोखिम अनुमान है, गारंटी या आधिकारिक IMD चेतावनी नहीं है।</span>
+        </div>
+      </section>
+
+      <!-- ALERT HISTORY (shown on both screens when available) -->
+      <section class="card history-card">
+        <div class="history-header">
+          <h3 class="card-heading" id="txt-history-heading">पिछले अलर्ट (History)</h3>
+          <button type="button" id="btn-refresh-history" class="link-btn">↻</button>
+        </div>
+        <div id="history-list" class="history-list">
+          <p class="meta-note" id="txt-history-empty">अभी कोई अलर्ट सहेजा नहीं गया है।</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p id="txt-footer">
+        Frost Alert (Winter Hacks MVP) · Open-Meteo Forecast · Thresholds are assumptions to be verified against IMD/ICAR potato advisories.
+      </p>
+    </footer>
+  </div>
+
+  <!-- Optional override for S3/Amplify hosting pointing to your deployed API Gateway URL -->
+  <script>
+    // Example when hosted separately on S3/Amplify:
+    // window.FROST_ALERT_API_BASE = "https://YOUR_API_ID.execute-api.ap-south-1.amazonaws.com";
+    window.FROST_ALERT_API_BASE = window.FROST_ALERT_API_BASE || "";
+  </script>
+  <script src="app.js"></script>
+</body>
+</html>

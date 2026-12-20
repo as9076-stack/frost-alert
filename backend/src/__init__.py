@@ -1,0 +1,1 @@
+"""Frost Alert backend package."""

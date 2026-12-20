@@ -1,0 +1,26 @@
+{
+  "_comment": "Crop registry. Only 'potato' is enabled for the hackathon MVP. Additional crops can be added here and in thresholds.json.",
+  "crops": [
+    {
+      "id": "potato",
+      "name_en": "Potato",
+      "name_hi": "आलू",
+      "enabled": true,
+      "notes": "MVP crop implemented with fixed rules and IMD-aligned light evening irrigation guidance."
+    },
+    {
+      "id": "mustard",
+      "name_en": "Mustard (planned)",
+      "name_hi": "सरसों (आगामी)",
+      "enabled": false,
+      "notes": "Placeholder structure for future expansion after advisory verification."
+    },
+    {
+      "id": "wheat",
+      "name_en": "Wheat (planned)",
+      "name_hi": "गेहूं (आगामी)",
+      "enabled": false,
+      "notes": "Placeholder structure for future expansion after advisory verification."
+    }
+  ]
+}

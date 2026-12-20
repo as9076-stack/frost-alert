@@ -1,0 +1,9 @@
+# Submission Writeup (~250 words)
+
+**Frost Alert (पाला चेतावनी)** is a lightweight, mobile-first web app built for Winter Hacks that warns smallholder potato farmers in the **evening** when ground frost may damage their crop **tonight**, while there is still time to act.
+
+Ground frost strikes in the coldest hours before dawn, when damage is already irreversible. Existing services like Meghdoot and IMD advisories are valuable, but they typically issue broad district-level guidance twice a week. Frost Alert takes a narrower, complementary approach without claiming to be more accurate than IMD: it checks a village's forecast daily, answers one question (*is frost likely tonight for my potato crop?*), delivers short Hindi text and audio advice only when risk is MEDIUM or HIGH (recommending light evening irrigation and morning monitoring), and collects next-morning feedback (**"Frost happened"** / **"No frost"**) on every alert.
+
+For reliability and safety, deterministic Python rules evaluate tonight's 8 PM–8 AM Open-Meteo hourly forecast using minimum temperature, dew point depression, wind speed, and cloud cover. Every numeric threshold lives in one config file (`thresholds.json`) explicitly marked as an assumption to be verified against IMD/ICAR potato advisories. Optional Amazon Bedrock integration via **Strands Agents** is strictly limited to simplifying fixed Hindi template wording and silently falls back to the templates when unavailable.
+
+The backend is deployed with **AWS SAM** using Free Tier serverless services: **API Gateway (HTTP API)**, **AWS Lambda**, **DynamoDB** (`subscriptions`, `alerts`, `feedback`), **EventBridge** (daily 4:00 PM IST schedule), **Amazon Polly** (Hindi voice `Kajal`), and **S3** (2-day audio expiry). A clearly labelled **`DEMO DATA`** mode replays an illustrative frosty night so judges can test the full workflow regardless of current weather.

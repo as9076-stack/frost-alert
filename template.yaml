@@ -1,0 +1,344 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Frost Alert - Evening frost risk alerts for potato farmers (Winter Hacks hackathon MVP).
+  Uses API Gateway HTTP API, Lambda, DynamoDB, EventBridge, S3, Amazon Polly,
+  and optional Amazon Bedrock (via Strands Agents).
+
+Parameters:
+  AllowedOrigin:
+    Type: String
+    Default: "*"
+    Description: CORS allowed origin for the frontend (replace with your Amplify/S3 URL after deploy).
+  EnableBedrockRephrase:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+    Description: Optional Strands Agents + Bedrock Hindi wording simplifier (never decides risk level).
+  BedrockModelId:
+    Type: String
+    Default: "amazon.nova-micro-v1:0"
+    Description: Amazon Bedrock model ID used only if EnableBedrockRephrase is true.
+  PollyVoiceId:
+    Type: String
+    Default: "Kajal"
+    Description: Amazon Polly Hindi voice (falls back to Aditi standard automatically if unavailable).
+  PollyEngine:
+    Type: String
+    Default: "neural"
+    AllowedValues: ["neural", "standard"]
+  TelegramBotToken:
+    Type: String
+    Default: ""
+    NoEcho: true
+    Description: Optional Stage 5 Telegram bot token (leave blank to disable).
+  TelegramChatId:
+    Type: String
+    Default: ""
+    Description: Optional default Telegram chat ID for daily alerts (leave blank to disable).
+
+Globals:
+  Function:
+    Runtime: python3.13
+    Timeout: 20
+    MemorySize: 256
+    CodeUri: backend/
+    Environment:
+      Variables:
+        ALLOWED_ORIGIN: !Ref AllowedOrigin
+        SUBSCRIPTIONS_TABLE_NAME: !Ref SubscriptionsTable
+        ALERTS_TABLE_NAME: !Ref AlertsTable
+        FEEDBACK_TABLE_NAME: !Ref FeedbackTable
+        AUDIO_BUCKET_NAME: !Ref AudioBucket
+        POLLY_VOICE_ID: !Ref PollyVoiceId
+        POLLY_ENGINE: !Ref PollyEngine
+        AUDIO_URL_EXPIRY_SECONDS: "3600"
+        ENABLE_BEDROCK_REPHRASE: !Ref EnableBedrockRephrase
+        BEDROCK_MODEL_ID: !Ref BedrockModelId
+        LOCAL_MODE: "false"
+
+Conditions:
+  BedrockEnabled: !Equals [!Ref EnableBedrockRephrase, "true"]
+
+Resources:
+  # -----------------------------
+  # API Gateway (HTTP API v2)
+  # -----------------------------
+  FrostAlertApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: $default
+      CorsConfiguration:
+        AllowOrigins:
+          - !Ref AllowedOrigin
+        AllowMethods:
+          - GET
+          - POST
+          - OPTIONS
+        AllowHeaders:
+          - Content-Type
+          - Authorization
+
+  # -----------------------------
+  # DynamoDB Tables (on-demand)
+  # -----------------------------
+  SubscriptionsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "${AWS::StackName}-subscriptions"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: user_id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: user_id
+          KeyType: HASH
+
+  AlertsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "${AWS::StackName}-alerts"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: alert_id
+          AttributeType: S
+        - AttributeName: user_id
+          AttributeType: S
+        - AttributeName: timestamp
+          AttributeType: S
+      KeySchema:
+        - AttributeName: alert_id
+          KeyType: HASH
+      GlobalSecondaryIndexes:
+        - IndexName: user_id-timestamp-index
+          KeySchema:
+            - AttributeName: user_id
+              KeyType: HASH
+            - AttributeName: timestamp
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+
+  FeedbackTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "${AWS::StackName}-feedback"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: alert_id
+          AttributeType: S
+        - AttributeName: timestamp
+          AttributeType: S
+      KeySchema:
+        - AttributeName: alert_id
+          KeyType: HASH
+        - AttributeName: timestamp
+          KeyType: RANGE
+
+  # -----------------------------
+  # S3 Bucket for Polly MP3 audio
+  # -----------------------------
+  AudioBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      LifecycleConfiguration:
+        Rules:
+          - Id: ExpireAudioAfterTwoDays
+            Status: Enabled
+            Prefix: alerts/
+            ExpirationInDays: 2
+
+  # -----------------------------
+  # Lambda Functions (minimal IAM)
+  # -----------------------------
+  GetConfigFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: src.handlers.get_config_handler
+      Events:
+        GetConfig:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FrostAlertApi
+            Path: /api/config
+            Method: GET
+
+  CheckRiskFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: src.handlers.check_risk_handler
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action:
+                - dynamodb:PutItem
+              Resource: !GetAtt AlertsTable.Arn
+            - Effect: Allow
+              Action:
+                - polly:SynthesizeSpeech
+              Resource: "*"
+            - Effect: Allow
+              Action:
+                - s3:PutObject
+                - s3:GetObject
+              Resource: !Sub "${AudioBucket.Arn}/alerts/*"
+            - !If
+              - BedrockEnabled
+              - Effect: Allow
+                Action:
+                  - bedrock:InvokeModel
+                Resource: !Sub "arn:aws:bedrock:${AWS::Region}::foundation-model/${BedrockModelId}"
+              - !Ref AWS::NoValue
+      Events:
+        CheckRisk:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FrostAlertApi
+            Path: /api/check-risk
+            Method: POST
+
+  GenerateAudioFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: src.handlers.generate_audio_handler
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action:
+                - polly:SynthesizeSpeech
+              Resource: "*"
+            - Effect: Allow
+              Action:
+                - s3:PutObject
+                - s3:GetObject
+              Resource: !Sub "${AudioBucket.Arn}/alerts/*"
+      Events:
+        GenerateAudio:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FrostAlertApi
+            Path: /api/audio
+            Method: POST
+
+  SubmitFeedbackFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: src.handlers.submit_feedback_handler
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action:
+                - dynamodb:PutItem
+              Resource: !GetAtt FeedbackTable.Arn
+      Events:
+        SubmitFeedback:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FrostAlertApi
+            Path: /api/feedback
+            Method: POST
+
+  GetHistoryFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: src.handlers.get_history_handler
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action:
+                - dynamodb:Query
+              Resource:
+                - !GetAtt AlertsTable.Arn
+                - !Sub "${AlertsTable.Arn}/index/user_id-timestamp-index"
+                - !GetAtt FeedbackTable.Arn
+      Events:
+        GetHistory:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FrostAlertApi
+            Path: /api/history
+            Method: GET
+
+  SaveSubscriptionFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: src.handlers.save_subscription_handler
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action:
+                - dynamodb:PutItem
+              Resource: !GetAtt SubscriptionsTable.Arn
+      Events:
+        SaveSubscription:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FrostAlertApi
+            Path: /api/subscriptions
+            Method: POST
+
+  DailyCheckFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: src.handlers.daily_check_handler
+      Timeout: 60
+      Environment:
+        Variables:
+          TELEGRAM_BOT_TOKEN: !Ref TelegramBotToken
+          TELEGRAM_CHAT_ID: !Ref TelegramChatId
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action:
+                - dynamodb:Scan
+              Resource: !GetAtt SubscriptionsTable.Arn
+            - Effect: Allow
+              Action:
+                - dynamodb:PutItem
+              Resource: !GetAtt AlertsTable.Arn
+            - Effect: Allow
+              Action:
+                - polly:SynthesizeSpeech
+              Resource: "*"
+            - Effect: Allow
+              Action:
+                - s3:PutObject
+                - s3:GetObject
+              Resource: !Sub "${AudioBucket.Arn}/alerts/*"
+            - !If
+              - BedrockEnabled
+              - Effect: Allow
+                Action:
+                  - bedrock:InvokeModel
+                Resource: !Sub "arn:aws:bedrock:${AWS::Region}::foundation-model/${BedrockModelId}"
+              - !Ref AWS::NoValue
+      Events:
+        DailyFourPmIst:
+          Type: Schedule
+          Properties:
+            # 10:30 UTC == 16:00 IST (4:00 PM IST) every day
+            Schedule: cron(30 10 * * ? *)
+            Name: !Sub "${AWS::StackName}-daily-4pm-ist"
+            Description: Runs Frost Alert forecast check daily at 4:00 PM IST
+            Enabled: true
+
+Outputs:
+  ApiBaseUrl:
+    Description: Base URL for the Frost Alert HTTP API (set this in frontend/app.js or window.FROST_ALERT_API_BASE)
+    Value: !GetAtt FrostAlertApi.ApiEndpoint
+  AudioBucketName:
+    Description: Private S3 bucket storing short-lived Polly MP3 alerts (2-day expiry)
+    Value: !Ref AudioBucket
+  SubscriptionsTableName:
+    Value: !Ref SubscriptionsTable
+  AlertsTableName:
+    Value: !Ref AlertsTable
+  FeedbackTableName:
+    Value: !Ref FeedbackTable
+  DailyCheckFunctionName:
+    Value: !Ref DailyCheckFunction

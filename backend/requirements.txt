@@ -1,0 +1,6 @@
+# boto3 is preinstalled in AWS Lambda Python runtimes.
+# Keep this list minimal so packaging is fast and Free Tier friendly.
+boto3>=1.34.0
+
+# Optional: uncomment ONLY if you enable Amazon Bedrock rephrasing via Strands Agents.
+# strands-agents>=0.1.0
