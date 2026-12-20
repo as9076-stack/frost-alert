@@ -117,7 +117,10 @@ def check_risk_handler(event: dict[str, Any], context: Any = None) -> dict[str, 
         payload = _parse_body(event)
         crop = str(payload.get("crop") or "potato").strip().lower()
         if not is_crop_enabled(crop):
-            raise ValueError(f"Crop '{crop}' is not enabled yet. Only 'potato' is active in this MVP.")
+            enabled_names = [c["id"] for c in load_crops().get("crops", []) if c.get("enabled")]
+            raise ValueError(
+                f"Crop '{crop}' is not enabled yet. Active crops: {', '.join(enabled_names)}."
+            )
         language = str(payload.get("language") or "hi").strip().lower()
         if language not in ("hi", "en"):
             language = "hi"

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -36,7 +37,20 @@ class TestTelegramBot(unittest.TestCase):
             chat_id="",
         )
         self.assertFalse(res["sent"])
+        self.assertTrue(res.get("skipped"))
         self.assertIn("not configured", res["reason"])
+
+    @patch("src.telegram_bot._post_json")
+    @patch.dict(os.environ, {"TELEGRAM_BOT_TOKEN": "none", "TELEGRAM_CHAT_ID": "12345"}, clear=False)
+    def test_skips_silently_when_token_is_none_literal(self, mock_post: MagicMock) -> None:
+        res = send_telegram_alert(
+            risk_result={"level": "HIGH"},
+            advice={"text_hi": "अधिक खतरा"},
+            location_name="Agra",
+        )
+        self.assertFalse(res["sent"])
+        self.assertTrue(res.get("skipped"))
+        mock_post.assert_not_called()
 
     @patch("src.telegram_bot._post_json")
     def test_sends_text_and_audio_for_high_risk(self, mock_post: MagicMock) -> None:

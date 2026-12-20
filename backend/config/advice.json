@@ -1,0 +1,52 @@
+{
+  "_comment": "Per-crop Hindi and English advice templates. Keep each message under 3 short sentences. Mustard advice lines are marked 'to be verified against IMD/ICAR' and avoid recommending chemical sprays without expert supervision.",
+  "crops": {
+    "potato": {
+      "_source_status": "to be verified against IMD or ICAR potato advisories",
+      "HIGH": {
+        "hi": "आज रात आलू की फसल पर पाले का अधिक खतरा है। शाम को ही खेत में हल्की सिंचाई करें ताकि मिट्टी की गर्मी बनी रहे। सुबह खेत की निगरानी करें और स्थानीय मौसम सलाह भी देखें।",
+        "en": "High frost risk tonight for your potato crop. Do light irrigation this evening to help hold warmth in the soil. Monitor the field in the morning and also check local IMD advisories.",
+        "title_hi": "अधिक पाला जोखिम",
+        "title_en": "High Frost Risk"
+      },
+      "MEDIUM": {
+        "hi": "आज रात आलू की फसल पर पाले का मध्यम खतरा है। शाम को हल्की सिंचाई करने पर विचार करें। सुबह फसल की निगरानी करें और मौसम के बदलाव पर नज़र रखें।",
+        "en": "Medium frost risk tonight for your potato crop. Consider light irrigation this evening to protect the crop. Monitor the field in the morning and keep an eye on weather updates.",
+        "title_hi": "मध्यम पाला जोखिम",
+        "title_en": "Medium Frost Risk"
+      },
+      "LOW": {
+        "hi": "आज रात आलू की फसल पर पाले का कम खतरा है। अभी सिंचाई जैसे विशेष उपाय की ज़रूरत नहीं लगती। फिर भी सामान्य निगरानी रखें और अगले दिन का पूर्वानुमान देखें।",
+        "en": "Low frost risk tonight for your potato crop. No special frost protection seems needed right now. Continue normal monitoring and check tomorrow's forecast.",
+        "title_hi": "कम पाला जोखिम",
+        "title_en": "Low Frost Risk"
+      }
+    },
+    "mustard": {
+      "_source_status": "to be verified against IMD/ICAR",
+      "_verification_note_en": "to be verified against IMD/ICAR — Mustard thresholds and advice wording are draft templates based on general IMD/ICAR light-irrigation and monitoring cold-wave guidance. Check local KVK/IMD advisories before applying any chemical spray.",
+      "_verification_note_hi": "IMD/ICAR से सत्यापित किया जाना बाकी — सरसों की ये सीमाएं और सलाह पंक्तियां प्रारंभिक ड्राफ्ट हैं (हल्की सिंचाई व निगरानी की सामान्य सलाह पर आधारित)। किसी भी रासायनिक छिड़काव से पहले स्थानीय KVK/IMD सलाह अवश्य देखें।",
+      "HIGH": {
+        "_status": "to be verified against IMD/ICAR",
+        "hi": "आज रात सरसों की फसल पर पाले का अधिक खतरा हो सकता है। शाम को हल्की सिंचाई करें ताकि मिट्टी की गर्मी बनी रहे, खासकर फूल और फली अवस्था में। सुबह खेत की निगरानी करें और स्थानीय IMD या KVK सलाह देखें।",
+        "en": "High frost risk may affect your mustard crop tonight, especially during flowering or pod formation. Do light evening irrigation to help retain soil warmth. Monitor the field in the morning and check local IMD or KVK advisories.",
+        "title_hi": "अधिक पाला जोखिम",
+        "title_en": "High Frost Risk"
+      },
+      "MEDIUM": {
+        "_status": "to be verified against IMD/ICAR",
+        "hi": "आज रात सरसों की फसल पर पाले का मध्यम खतरा हो सकता है। शाम को हल्की सिंचाई करने पर विचार करें। सुबह फसल की निगरानी करें और स्थानीय IMD या KVK सलाह देखते रहें।",
+        "en": "Medium frost risk may affect your mustard crop tonight. Consider light evening irrigation to help protect the crop. Monitor the field in the morning and check local IMD or KVK advisories.",
+        "title_hi": "मध्यम पाला जोखिम",
+        "title_en": "Medium Frost Risk"
+      },
+      "LOW": {
+        "_status": "to be verified against IMD/ICAR",
+        "hi": "आज रात सरसों की फसल पर पाले का कम खतरा अनुमानित है। अभी विशेष पाला बचाव की ज़रूरत नहीं लगती। सामान्य निगरानी रखें और अगले दिन का स्थानीय पूर्वानुमान देखें।",
+        "en": "Low frost risk is estimated for your mustard crop tonight. No special frost protection seems needed right now. Continue normal monitoring and check tomorrow's local forecast.",
+        "title_hi": "कम पाला जोखिम",
+        "title_en": "Low Frost Risk"
+      }
+    }
+  }
+}

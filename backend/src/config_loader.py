@@ -33,6 +33,11 @@ def load_crops() -> dict[str, Any]:
     return _load_json("crops.json")
 
 
+@lru_cache(maxsize=1)
+def load_advice() -> dict[str, Any]:
+    return _load_json("advice.json")
+
+
 def find_location(location_id: str) -> dict[str, Any] | None:
     data = load_locations()
     for loc in data.get("locations", []):

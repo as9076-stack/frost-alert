@@ -7,10 +7,20 @@
   const I18N = {
     hi: {
       brand: "पाला चेतावनी",
-      brandSub: "Frost Alert · आलू (Potato)",
+      brandSub: "Frost Alert · आलू / सरसों",
       setupTitle: "आज रात पाले का खतरा जांचें",
       setupDesc: "अपना शहर/गाँव और फसल चुनें। हम रात 8 से सुबह 8 बजे के बीच पाले का अनुमान दिखाते हैं।",
       locationLabel: "गाँव या शहर चुनें",
+      searchLabel: "या किसी भी जगह का नाम खोजें (Open-Meteo)",
+      searchPlaceholder: "जगह का नाम लिखें, जैसे शिमला",
+      searchBtn: "खोजें",
+      searchingText: "जगह खोज रहे हैं...",
+      searchEmpty: "कृपया कम से कम 2 अक्षर का नाम लिखें।",
+      searchNoResults: "भारत या दुनिया में कोई मिलती-जुलती जगह नहीं मिली। कृपया स्पेलिंग जांचें या ड्रॉपडाउन / अक्षांश-देशांतर का उपयोग करें।",
+      searchNetworkError: "जगह खोजने में नेटवर्क त्रुटि हुई। कृपया इंटरनेट जांचें या ड्रॉपडाउन / अक्षांश-देशांतर का उपयोग करें।",
+      searchTimeout: "खोज में बहुत समय लग रहा है (धीमा नेटवर्क)। कृपया दोबारा कोशिश करें या ड्रॉपडाउन चुनें।",
+      searchSelectedPrefix: "चुना गया स्थान:",
+      searchGlobalFallback: "भारत में कोई परिणाम नहीं मिला; अन्य देशों के परिणाम दिखाए जा रहे हैं:",
       toggleManualShow: "+ अक्षांश और देशांतर खुद लिखें (Manual Lat/Lon)",
       toggleManualHide: "− मैनुअल निर्देशांक छुपाएं",
       latLabel: "अक्षांश (Latitude)",
@@ -20,19 +30,22 @@
       checkBtn: "आज रात की जांच करें",
       checkingBtn: "जांच हो रही है...",
       demoBtn: "डेमो: एक पुरानी ठंडी रात दिखाएं",
+      retryBtn: "↻ दोबारा कोशिश करें",
+      errorDemoBtn: "🧪 डेमो मोड आज़माएं",
+      liveWeatherError: "लाइव मौसम डेटा अभी नहीं मिल सका। कृपया दोबारा कोशिश करें या नीचे दिए गए डेमो मोड से पूरी ऐप देखें।",
       subBtn: "शाम 4 बजे के अलर्ट के लिए यह स्थान सहेजें",
       subSaved: "स्थान सहेज लिया गया है (शाम 4 बजे दैनिक जांच के लिए)।",
       compareTitle: "यह मेघदूत (Meghdoot) और IMD सलाह से कैसे अलग है?",
       compareItems: [
         "जिला स्तर पर हफ्ते में दो बार की बजाय रोज़ गाँव/शहर स्तर का पूर्वानुमान।",
-        "सिर्फ एक सीधा सवाल: क्या आज रात मेरी आलू की फसल पर पाले का खतरा है?",
+        "सिर्फ एक सीधा सवाल: क्या आज रात मेरी फसल पर पाले का खतरा है?",
         "खतरा होने पर ही छोटा संदेश और हिंदी ऑडियो सलाह।",
         "हर चेतावनी के बाद किसान से सुबह का फीडबैक (पाला पड़ा या नहीं)।",
         "यह IMD से अधिक सटीक होने का दावा नहीं करता — केवल सहायक अनुमान है।",
       ],
       backBtn: "स्थान बदलें",
       replayBtn: "Demo Replay",
-      demoBanner: "यह सहेजी गई ठंडी रात का उदाहरण है, लाइव मौसम नहीं।",
+      demoBanner: "यह सहेजी गई उदाहरण वाली ठंडी रात है, लाइव मौसम नहीं।",
       minTempLabel: "न्यूनतम अनुमानित तापमान",
       hourLabel: "सबसे ठंडा समय",
       adviceHeading: "किसान सलाह",
@@ -63,10 +76,20 @@
     },
     en: {
       brand: "Frost Alert",
-      brandSub: "Potato · Evening Risk Check",
+      brandSub: "Potato / Mustard · Evening Risk Check",
       setupTitle: "Check tonight's frost risk",
       setupDesc: "Pick your town or village and crop. We inspect tonight's 8 PM to 8 AM forecast window.",
       locationLabel: "Choose village or town",
+      searchLabel: "Or search any place by name (Open-Meteo)",
+      searchPlaceholder: "Type a place, e.g. Shimla",
+      searchBtn: "Search",
+      searchingText: "Searching places...",
+      searchEmpty: "Please type at least 2 characters to search.",
+      searchNoResults: "No matching place found. Check the spelling or use the dropdown / manual coordinates.",
+      searchNetworkError: "Network error while searching places. Check your connection or use the dropdown / manual coordinates.",
+      searchTimeout: "Place search took too long (slow response). Please try again or pick from the dropdown.",
+      searchSelectedPrefix: "Selected place:",
+      searchGlobalFallback: "No matches in India; showing results from other countries:",
       toggleManualShow: "+ Enter latitude & longitude manually",
       toggleManualHide: "− Hide manual coordinates",
       latLabel: "Latitude",
@@ -76,19 +99,22 @@
       checkBtn: "Check tonight",
       checkingBtn: "Checking forecast...",
       demoBtn: "Demo: replay a past cold night",
+      retryBtn: "↻ Try again",
+      errorDemoBtn: "🧪 Try Demo mode",
+      liveWeatherError: "Could not load live weather right now (the forecast API failed or timed out). Please try again or use Demo mode below.",
       subBtn: "Save this location for daily 4 PM IST alert",
       subSaved: "Saved for daily 4 PM IST forecast check.",
       compareTitle: "How this differs from Meghdoot & IMD advisories",
       compareItems: [
         "Village/town forecast checked daily, not district-level advice twice a week.",
-        "Answers one question: is frost likely tonight for my potato crop?",
+        "Answers one question: is frost likely tonight for my crop?",
         "Alerts only when there is risk, with short Hindi audio.",
         "Collects farmer feedback on every warning the next morning.",
         "Does NOT claim to be more accurate than IMD — it is a risk estimate.",
       ],
       backBtn: "Change location",
       replayBtn: "Demo Replay",
-      demoBanner: "Saved illustrative cold night forecast — not live weather.",
+      demoBanner: "Saved illustrative cold night, not live weather.",
       minTempLabel: "Minimum forecast temp",
       hourLabel: "Coldest hour",
       adviceHeading: "Farmer Advice",
@@ -119,11 +145,17 @@
     },
   };
 
+  const GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search";
+  const SEARCH_TIMEOUT_MS = 7000;
+
   let state = {
     lang: "hi",
     useManual: false,
+    selectedPlace: null,
+    searchStatusKey: null,
     config: null,
     lastResult: null,
+    lastErrorWasLive: false,
     userId: getOrCreateUserId(),
   };
 
@@ -140,14 +172,23 @@
     return document.getElementById(id);
   }
 
-  function showError(msg) {
+  function showError(msg, options = {}) {
     const el = $("error-banner");
+    const txt = $("error-text");
+    const actions = $("error-actions");
     if (!msg) {
       el.classList.add("hidden");
-      el.textContent = "";
+      txt.textContent = "";
+      actions.classList.add("hidden");
+      state.lastErrorWasLive = false;
       return;
     }
-    el.textContent = msg;
+    txt.textContent = msg;
+    const showRecovery = Boolean(options.showRetry || options.showDemo);
+    state.lastErrorWasLive = showRecovery;
+    actions.classList.toggle("hidden", !showRecovery);
+    $("btn-error-retry").classList.toggle("hidden", !options.showRetry);
+    $("btn-error-demo").classList.toggle("hidden", !options.showDemo);
     el.classList.remove("hidden");
   }
 
@@ -167,6 +208,14 @@
     setText("txt-setup-title", t.setupTitle);
     setText("txt-setup-desc", t.setupDesc);
     setText("txt-location-label", t.locationLabel);
+    setText("txt-search-label", t.searchLabel);
+    $("input-place-search").placeholder = t.searchPlaceholder;
+    setText("txt-search-btn", t.searchBtn);
+    if (state.searchStatusKey && t[state.searchStatusKey]) {
+      setText("search-status", t[state.searchStatusKey]);
+    }
+    setText("btn-error-retry", t.retryBtn);
+    setText("btn-error-demo", t.errorDemoBtn);
     setText("btn-toggle-manual", state.useManual ? t.toggleManualHide : t.toggleManualShow);
     setText("txt-lat-label", t.latLabel);
     setText("txt-lon-label", t.lonLabel);
@@ -219,6 +268,7 @@
     if (prevLoc) locSelect.value = prevLoc;
 
     const cropSelect = $("select-crop");
+    const prevCrop = cropSelect.value;
     cropSelect.innerHTML = "";
     (state.config.crops?.crops || []).forEach((crop) => {
       const opt = document.createElement("option");
@@ -227,6 +277,162 @@
       opt.textContent = state.lang === "hi" ? crop.name_hi : crop.name_en;
       cropSelect.appendChild(opt);
     });
+    if (prevCrop) cropSelect.value = prevCrop;
+    updateCropVerificationNote();
+    updateSelectedPlaceChip();
+  }
+
+  function updateCropVerificationNote() {
+    const noteEl = $("crop-verification-note");
+    if (!state.config || !noteEl) return;
+    const cropId = $("select-crop").value || "potato";
+    const crop = (state.config.crops?.crops || []).find((c) => c.id === cropId);
+    if (!crop) {
+      noteEl.classList.add("hidden");
+      return;
+    }
+    const text =
+      state.lang === "hi"
+        ? crop.notes_hi || (crop.verification_status ? `नोट: ${crop.verification_status}` : "")
+        : crop.notes_en || (crop.verification_status ? `Note: ${crop.verification_status}` : "");
+    if (!text) {
+      noteEl.classList.add("hidden");
+      return;
+    }
+    noteEl.textContent = `ℹ️ ${text}`;
+    noteEl.classList.remove("hidden");
+  }
+
+  function updateSelectedPlaceChip() {
+    const chip = $("selected-search-chip");
+    const textEl = $("selected-search-text");
+    const t = I18N[state.lang];
+    if (!state.selectedPlace) {
+      chip.classList.add("hidden");
+      textEl.textContent = "";
+      return;
+    }
+    const p = state.selectedPlace;
+    const parts = [p.name, p.admin1, p.country].filter(Boolean).join(", ");
+    textEl.textContent = `${t.searchSelectedPrefix} ${parts} (${p.latitude.toFixed(3)}, ${p.longitude.toFixed(3)})`;
+    chip.classList.remove("hidden");
+  }
+
+  function setSearchStatus(keyOrMsg, isKey = false) {
+    const el = $("search-status");
+    if (!keyOrMsg) {
+      state.searchStatusKey = null;
+      el.classList.add("hidden");
+      el.textContent = "";
+      return;
+    }
+    if (isKey) {
+      state.searchStatusKey = keyOrMsg;
+      el.textContent = I18N[state.lang][keyOrMsg] || "";
+    } else {
+      state.searchStatusKey = null;
+      el.textContent = keyOrMsg;
+    }
+    el.classList.remove("hidden");
+  }
+
+  async function fetchGeocoding(query, countryCode) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), SEARCH_TIMEOUT_MS);
+    try {
+      const params = new URLSearchParams({
+        name: query,
+        count: "10",
+        language: "en",
+        format: "json",
+      });
+      if (countryCode) params.set("countryCode", countryCode);
+      const res = await fetch(`${GEOCODING_URL}?${params.toString()}`, {
+        signal: controller.signal,
+      });
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+      const data = await res.json();
+      return Array.isArray(data.results) ? data.results : [];
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  async function searchPlaces() {
+    const t = I18N[state.lang];
+    const query = $("input-place-search").value.trim();
+    const resultsEl = $("search-results");
+    const btn = $("btn-place-search");
+
+    resultsEl.innerHTML = "";
+    resultsEl.classList.add("hidden");
+
+    if (query.length < 2) {
+      setSearchStatus("searchEmpty", true);
+      return;
+    }
+
+    btn.disabled = true;
+    setSearchStatus("searchingText", true);
+    try {
+      // Restrict/prefer India first
+      let results = await fetchGeocoding(query, "IN");
+      let usedGlobalFallback = false;
+      if (!results.length) {
+        const globalResults = await fetchGeocoding(query, null);
+        if (globalResults.length) {
+          usedGlobalFallback = true;
+          results = globalResults.sort((a, b) => {
+            const aIn = a.country_code === "IN" ? 0 : 1;
+            const bIn = b.country_code === "IN" ? 0 : 1;
+            return aIn - bIn;
+          });
+        }
+      }
+
+      if (!results.length) {
+        setSearchStatus("searchNoResults", true);
+        return;
+      }
+
+      setSearchStatus(usedGlobalFallback ? "searchGlobalFallback" : "", usedGlobalFallback);
+      resultsEl.innerHTML = "";
+      results.slice(0, 8).forEach((item) => {
+        const row = document.createElement("button");
+        row.type = "button";
+        row.className = "search-result-item";
+        const subtitleParts = [item.admin1, item.country].filter(Boolean);
+        const coords = `${Number(item.latitude).toFixed(3)}, ${Number(item.longitude).toFixed(3)}`;
+        row.innerHTML = `<strong>${item.name}</strong><span class="search-result-sub">${subtitleParts.join(", ")} · ${coords}</span>`;
+        row.addEventListener("click", () => {
+          state.selectedPlace = {
+            name: item.name,
+            admin1: item.admin1 || "",
+            country: item.country || "",
+            latitude: Number(item.latitude),
+            longitude: Number(item.longitude),
+          };
+          state.useManual = false;
+          $("manual-coords").classList.add("hidden");
+          resultsEl.classList.add("hidden");
+          setSearchStatus("");
+          updateSelectedPlaceChip();
+          applyLanguage();
+        });
+        resultsEl.appendChild(row);
+      });
+      resultsEl.classList.remove("hidden");
+    } catch (err) {
+      if (err && err.name === "AbortError") {
+        setSearchStatus("searchTimeout", true);
+      } else {
+        setSearchStatus("searchNetworkError", true);
+      }
+    } finally {
+      btn.disabled = false;
+    }
   }
 
   async function apiFetch(path, options = {}) {
@@ -260,6 +466,17 @@
         latitude: lat,
         longitude: lon,
         location_name: $("input-loc-name").value.trim() || `${lat.toFixed(3)}, ${lon.toFixed(3)}`,
+      };
+    }
+    if (state.selectedPlace) {
+      const label = [state.selectedPlace.name, state.selectedPlace.admin1]
+        .filter(Boolean)
+        .join(", ");
+      return {
+        location_id: "manual",
+        latitude: state.selectedPlace.latitude,
+        longitude: state.selectedPlace.longitude,
+        location_name: label || `${state.selectedPlace.latitude.toFixed(3)}, ${state.selectedPlace.longitude.toFixed(3)}`,
       };
     }
     return { location_id: $("select-location").value };
@@ -301,7 +518,11 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
       await loadHistory();
     } catch (err) {
-      showError(err.message);
+      if (!demoMode) {
+        showError(`${t.liveWeatherError} (${err.message})`, { showRetry: true, showDemo: true });
+      } else {
+        showError(err.message);
+      }
     } finally {
       btnLive.disabled = false;
       btnDemo.disabled = false;
@@ -353,6 +574,17 @@
     });
 
     setText("advice-text", state.lang === "hi" ? advice.text_hi : advice.text_en);
+    const verifyNoteEl = $("advice-verification-note");
+    const verifyNote = state.lang === "hi" ? advice.verification_note_hi : advice.verification_note_en;
+    if (verifyNote) {
+      verifyNoteEl.textContent = `ℹ️ ${verifyNote}`;
+      verifyNoteEl.classList.remove("hidden");
+    } else if (advice.verification_status) {
+      verifyNoteEl.textContent = `ℹ️ ${advice.verification_status}`;
+      verifyNoteEl.classList.remove("hidden");
+    } else {
+      verifyNoteEl.classList.add("hidden");
+    }
     setText("advice-source", advice.ai_note || "");
 
     const reasonsUl = $("reasons-list");
@@ -515,9 +747,34 @@
     });
     $("btn-toggle-manual").addEventListener("click", () => {
       state.useManual = !state.useManual;
+      if (state.useManual) {
+        state.selectedPlace = null;
+        updateSelectedPlaceChip();
+      }
       $("manual-coords").classList.toggle("hidden", !state.useManual);
       applyLanguage();
     });
+    $("select-location").addEventListener("change", () => {
+      state.selectedPlace = null;
+      updateSelectedPlaceChip();
+    });
+    $("select-crop").addEventListener("change", updateCropVerificationNote);
+    $("btn-place-search").addEventListener("click", searchPlaces);
+    $("input-place-search").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        searchPlaces();
+      }
+    });
+    $("btn-clear-search").addEventListener("click", () => {
+      state.selectedPlace = null;
+      $("input-place-search").value = "";
+      $("search-results").classList.add("hidden");
+      setSearchStatus("");
+      updateSelectedPlaceChip();
+    });
+    $("btn-error-retry").addEventListener("click", () => checkRisk(false));
+    $("btn-error-demo").addEventListener("click", () => checkRisk(true));
     $("btn-check-live").addEventListener("click", () => checkRisk(false));
     $("btn-check-demo").addEventListener("click", () => checkRisk(true));
     $("btn-replay-demo").addEventListener("click", () => checkRisk(true));

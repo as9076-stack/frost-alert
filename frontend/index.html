@@ -29,7 +29,13 @@
     </header>
 
     <main>
-      <div id="error-banner" class="error-banner hidden" role="alert"></div>
+      <div id="error-banner" class="error-banner hidden" role="alert">
+        <div id="error-text"></div>
+        <div id="error-actions" class="error-actions hidden">
+          <button type="button" id="btn-error-retry" class="btn btn-outline btn-sm">↻ Try again</button>
+          <button type="button" id="btn-error-demo" class="btn btn-demo btn-sm">🧪 Demo mode</button>
+        </div>
+      </div>
 
       <!-- SCREEN 1: SETUP -->
       <section id="screen-setup" class="card">
@@ -41,6 +47,28 @@
         <div class="field-group">
           <label for="select-location" class="field-label" id="txt-location-label">गाँव या शहर चुनें</label>
           <select id="select-location" class="field-control"></select>
+        </div>
+
+        <div class="field-group search-group">
+          <label for="input-place-search" class="field-label" id="txt-search-label">या किसी भी जगह का नाम खोजें (Open-Meteo)</label>
+          <div class="search-row">
+            <input
+              id="input-place-search"
+              type="text"
+              autocomplete="off"
+              placeholder="जगह का नाम लिखें, जैसे शिमला"
+              class="field-control search-input"
+            />
+            <button type="button" id="btn-place-search" class="btn btn-outline search-btn">
+              <span id="txt-search-btn">खोजें</span>
+            </button>
+          </div>
+          <p id="search-status" class="meta-note hidden" role="status"></p>
+          <div id="search-results" class="search-results hidden" role="listbox"></div>
+          <div id="selected-search-chip" class="selected-chip hidden">
+            <span id="selected-search-text"></span>
+            <button type="button" id="btn-clear-search" class="chip-clear" aria-label="Clear selected place">✕</button>
+          </div>
         </div>
 
         <button type="button" id="btn-toggle-manual" class="link-btn">
@@ -67,6 +95,7 @@
         <div class="field-group">
           <label for="select-crop" class="field-label" id="txt-crop-label">फसल</label>
           <select id="select-crop" class="field-control"></select>
+          <p id="crop-verification-note" class="crop-note hidden"></p>
         </div>
 
         <button type="button" id="btn-check-live" class="btn btn-primary btn-lg">
@@ -101,7 +130,7 @@
         </div>
 
         <div id="demo-banner" class="demo-banner hidden" role="status">
-          <strong>DEMO DATA</strong> — <span id="txt-demo-banner">यह सहेजी गई ठंडी रात का उदाहरण है, लाइव मौसम नहीं।</span>
+          <strong>DEMO DATA</strong> — <span id="txt-demo-banner">यह सहेजी गई उदाहरण वाली ठंडी रात है, लाइव मौसम नहीं।</span>
         </div>
 
         <div id="risk-card" class="risk-card risk-low">
@@ -128,6 +157,7 @@
         <div class="card">
           <h3 class="card-heading" id="txt-advice-heading">किसान सलाह</h3>
           <p id="advice-text" class="advice-text"></p>
+          <p id="advice-verification-note" class="crop-note hidden"></p>
           <p id="advice-source" class="meta-note"></p>
 
           <button type="button" id="btn-play-audio" class="btn btn-audio btn-lg">

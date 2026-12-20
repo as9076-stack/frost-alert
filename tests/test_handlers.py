@@ -44,13 +44,36 @@ class TestHandlers(unittest.TestCase):
         self.env_patch.stop()
         self.tmpdir.cleanup()
 
-    def test_get_config_returns_8_locations_and_potato(self) -> None:
+    def test_get_config_returns_8_locations_and_enabled_crops(self) -> None:
         resp = get_config_handler({"httpMethod": "GET"})
         self.assertEqual(resp["statusCode"], 200)
         body = json.loads(resp["body"])
         self.assertEqual(len(body["locations"]["locations"]), 8)
         enabled = [c["id"] for c in body["crops"]["crops"] if c["enabled"]]
-        self.assertEqual(enabled, ["potato"])
+        self.assertEqual(enabled, ["potato", "mustard"])
+
+    def test_mustard_check_risk_includes_verification_note(self) -> None:
+        resp = check_risk_handler(
+            {
+                "httpMethod": "POST",
+                "body": json.dumps(
+                    {
+                        "user_id": "farmer-mustard",
+                        "location_id": "agra",
+                        "crop": "mustard",
+                        "language": "hi",
+                        "demo": True,
+                    }
+                ),
+            }
+        )
+        self.assertEqual(resp["statusCode"], 200)
+        data = json.loads(resp["body"])
+        self.assertEqual(data["risk"]["crop"], "mustard")
+        self.assertEqual(data["risk"]["level"], "HIGH")
+        self.assertIn("to be verified against IMD/ICAR", data["risk"]["thresholds_status"])
+        self.assertIn("हल्की सिंचाई", data["advice"]["text_hi"])
+        self.assertIn("to be verified against IMD/ICAR", data["advice"]["verification_note_en"])
 
     def test_demo_check_risk_feedback_and_history_flow(self) -> None:
         resp = check_risk_handler(

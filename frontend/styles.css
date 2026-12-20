@@ -160,6 +160,127 @@ body {
   gap: 10px;
 }
 
+.search-group {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.search-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.search-row .search-input {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+  min-height: 50px;
+}
+
+.search-row .search-btn {
+  flex: 0 0 110px;
+  width: 110px;
+  min-height: 50px;
+  margin-bottom: 0;
+  padding: 0 14px;
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+@media (max-width: 420px) {
+  .search-row {
+    flex-direction: column;
+  }
+
+  .search-row .search-input,
+  .search-row .search-btn {
+    flex: none;
+    width: 100%;
+  }
+}
+
+.search-results {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.search-result-item {
+  width: 100%;
+  text-align: left;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-family: inherit;
+  font-size: 15px;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.search-result-item:hover,
+.search-result-item:focus {
+  border-color: var(--primary);
+  background: #eff6ff;
+  outline: none;
+}
+
+.search-result-sub {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.selected-chip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 8px 12px;
+  background: #dbeafe;
+  color: #1e3a8a;
+  border: 1px solid #93c5fd;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.chip-clear {
+  border: 0;
+  background: transparent;
+  color: #1e3a8a;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  padding: 2px 6px;
+}
+
+.error-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.crop-note {
+  margin: 6px 0 0;
+  padding: 8px 10px;
+  background: #fef9c3;
+  color: #713f12;
+  border: 1px solid #facc15;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
 .btn {
   display: inline-flex;
   align-items: center;

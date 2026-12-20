@@ -1,4 +1,5 @@
-"""Fixed Hindi/English advice templates for potato plus optional Strands/Bedrock rephrasing.
+"""Fixed Hindi/English advice templates (loaded from backend/config/advice.json)
+plus optional Strands/Bedrock rephrasing.
 
 Safety rule: AI may ONLY simplify the phrasing of the fixed template text.
 It must NEVER decide the risk level or invent new agronomic advice.
@@ -10,57 +11,12 @@ import logging
 import os
 from typing import Any
 
+from .config_loader import load_advice
+
 logger = logging.getLogger(__name__)
 
-# Fixed templates per crop and risk level (under 3 simple sentences each).
-# MEDIUM and HIGH potato templates include light evening irrigation and field monitoring,
-# matching IMD's published potato advisory pattern for ground frost.
-ADVICE_TEMPLATES: dict[str, dict[str, dict[str, str]]] = {
-    "potato": {
-        "HIGH": {
-            "hi": (
-                "आज रात आलू की फसल पर पाले का अधिक खतरा है। "
-                "शाम को ही खेत में हल्की सिंचाई करें ताकि मिट्टी की गर्मी बनी रहे। "
-                "सुबह खेत की निगरानी करें और स्थानीय मौसम सलाह भी देखें।"
-            ),
-            "en": (
-                "High frost risk tonight for your potato crop. "
-                "Do light irrigation this evening to help hold warmth in the soil. "
-                "Monitor the field in the morning and also check local IMD advisories."
-            ),
-            "title_hi": "अधिक पाला जोखिम",
-            "title_en": "High Frost Risk",
-        },
-        "MEDIUM": {
-            "hi": (
-                "आज रात आलू की फसल पर पाले का मध्यम खतरा है। "
-                "शाम को हल्की सिंचाई करने पर विचार करें। "
-                "सुबह फसल की निगरानी करें और मौसम के बदलाव पर नज़र रखें।"
-            ),
-            "en": (
-                "Medium frost risk tonight for your potato crop. "
-                "Consider light irrigation this evening to protect the crop. "
-                "Monitor the field in the morning and keep an eye on weather updates."
-            ),
-            "title_hi": "मध्यम पाला जोखिम",
-            "title_en": "Medium Frost Risk",
-        },
-        "LOW": {
-            "hi": (
-                "आज रात आलू की फसल पर पाले का कम खतरा है। "
-                "अभी सिंचाई जैसे विशेष उपाय की ज़रूरत नहीं लगती। "
-                "फिर भी सामान्य निगरानी रखें और अगले दिन का पूर्वानुमान देखें।"
-            ),
-            "en": (
-                "Low frost risk tonight for your potato crop. "
-                "No special frost protection seems needed right now. "
-                "Continue normal monitoring and check tomorrow's forecast."
-            ),
-            "title_hi": "कम पाला जोखिम",
-            "title_en": "Low Frost Risk",
-        },
-    }
-}
+# Exported for readability and backwards compatibility with tests/imports.
+ADVICE_TEMPLATES: dict[str, dict[str, Any]] = load_advice().get("crops", {})
 
 REPHRASE_SYSTEM_PROMPT = (
     "You help rewrite a short farmer frost-alert message into even simpler, polite everyday Hindi. "
@@ -120,13 +76,13 @@ def build_advice(
     language: str = "hi",
     allow_ai_rephrase: bool = True,
 ) -> dict[str, Any]:
-    """Return advice text for the computed risk level.
+    """Return advice text for the computed risk level and crop.
 
     Always includes both Hindi and English template texts so the UI can toggle
     without re-calling the weather API.
     """
     level = str(risk_result.get("level", "LOW")).upper()
-    crop_templates = ADVICE_TEMPLATES.get(crop)
+    crop_templates = load_advice().get("crops", {}).get(crop)
     if crop_templates is None:
         raise ValueError(f"No advice templates configured for crop '{crop}'.")
     tpl = crop_templates.get(level, crop_templates["LOW"])
@@ -151,8 +107,10 @@ def build_advice(
     else:
         spoken_hi = f"फ्रॉस्ट अलर्ट। {text_hi}"
 
+    verification_status = tpl.get("_status") or crop_templates.get("_source_status")
     return {
         "level": level,
+        "crop": crop,
         "title_hi": tpl["title_hi"],
         "title_en": tpl["title_en"],
         "text_hi": text_hi,
@@ -161,9 +119,12 @@ def build_advice(
         "primary_text": text_en if language == "en" else text_hi,
         "language": language,
         "source": advice_source,
+        "verification_status": verification_status,
+        "verification_note_en": crop_templates.get("_verification_note_en"),
+        "verification_note_hi": crop_templates.get("_verification_note_hi"),
         "ai_note": (
             "Rephrased by Amazon Bedrock (Strands Agents) from fixed safety template."
             if advice_source == "bedrock_strands_rephrase"
-            else "Fixed verified template (AI wording disabled or unavailable)."
+            else "Fixed template (AI wording disabled or unavailable)."
         ),
     }

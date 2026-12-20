@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -39,8 +40,13 @@ def fetch_forecast(
     timezone_name: str = "Asia/Kolkata",
     forecast_days: int = 2,
     timeout_s: float = 10.0,
+    max_attempts: int = 2,
+    retry_delay_s: float = 0.6,
 ) -> dict[str, Any]:
-    """Fetch next ~36–48h hourly weather forecast from Open-Meteo (no API key required)."""
+    """Fetch next ~36–48h hourly weather forecast from Open-Meteo (no API key required).
+
+    Retries transient network/HTTP 5xx/429 failures up to `max_attempts` (default 2 attempts).
+    """
     lat, lon = validate_coordinates(latitude, longitude)
     params = {
         "latitude": str(lat),
@@ -50,30 +56,53 @@ def fetch_forecast(
         "timezone": timezone_name,
         "wind_speed_unit": "kmh",
     }
-    url = f"{OPEN_METEO_URL}?{urllib.parse.urlencode(params)}"
-    req = urllib.request.Request(
-        url,
-        headers={"User-Agent": "FrostAlertHackathon/1.0 (Open-Meteo client)"},
-    )
-    try:
+
+    def _request(hourly_vars: list[str]) -> dict[str, Any]:
+        req_params = {**params, "hourly": ",".join(hourly_vars)}
+        url = f"{OPEN_METEO_URL}?{urllib.parse.urlencode(req_params)}"
+        req = urllib.request.Request(
+            url,
+            headers={"User-Agent": "FrostAlertHackathon/1.0 (Open-Meteo client)"},
+        )
         with urllib.request.urlopen(req, timeout=timeout_s) as resp:
-            payload = json.loads(resp.read().decode("utf-8"))
-    except urllib.error.HTTPError as exc:
-        # Some grids or future API changes may omit soil_temperature_0cm; retry without it
-        if exc.code == 400:
-            fallback_vars = [v for v in HOURLY_VARIABLES if v != "soil_temperature_0cm"]
-            params["hourly"] = ",".join(fallback_vars)
-            fallback_url = f"{OPEN_METEO_URL}?{urllib.parse.urlencode(params)}"
-            fallback_req = urllib.request.Request(
-                fallback_url,
-                headers={"User-Agent": "FrostAlertHackathon/1.0 (Open-Meteo client)"},
-            )
-            with urllib.request.urlopen(fallback_req, timeout=timeout_s) as resp:
-                payload = json.loads(resp.read().decode("utf-8"))
-        else:
-            raise RuntimeError(f"Open-Meteo API returned HTTP {exc.code}") from exc
-    except urllib.error.URLError as exc:
-        raise RuntimeError(f"Could not reach Open-Meteo API: {exc.reason}") from exc
+            return json.loads(resp.read().decode("utf-8"))
+
+    attempts = max(1, int(max_attempts))
+    last_error: Exception | None = None
+    payload: dict[str, Any] | None = None
+
+    for attempt in range(1, attempts + 1):
+        try:
+            payload = _request(HOURLY_VARIABLES)
+            break
+        except urllib.error.HTTPError as exc:
+            # Some grids or future API changes may omit soil_temperature_0cm; retry without it
+            if exc.code == 400:
+                fallback_vars = [v for v in HOURLY_VARIABLES if v != "soil_temperature_0cm"]
+                try:
+                    payload = _request(fallback_vars)
+                    break
+                except (urllib.error.URLError, TimeoutError, OSError) as fb_exc:
+                    last_error = fb_exc
+            elif exc.code in (429, 500, 502, 503, 504):
+                last_error = exc
+            else:
+                raise RuntimeError(f"Open-Meteo API returned HTTP {exc.code}") from exc
+        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+            last_error = exc
+
+        if attempt < attempts and retry_delay_s > 0:
+            time.sleep(retry_delay_s)
+
+    if payload is None:
+        if isinstance(last_error, urllib.error.HTTPError):
+            raise RuntimeError(
+                f"Open-Meteo API returned HTTP {last_error.code} after {attempts} attempts."
+            ) from last_error
+        reason = getattr(last_error, "reason", str(last_error)) if last_error else "unknown error"
+        raise RuntimeError(
+            f"Could not reach Open-Meteo API after {attempts} attempts: {reason}"
+        ) from last_error
 
     return normalize_forecast(payload, is_demo=False)
 

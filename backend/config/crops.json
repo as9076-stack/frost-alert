@@ -1,19 +1,23 @@
 {
-  "_comment": "Crop registry. Only 'potato' is enabled for the hackathon MVP. Additional crops can be added here and in thresholds.json.",
+  "_comment": "Crop registry. 'potato' and 'mustard' are enabled. All numeric thresholds and mustard advice lines are marked to be verified against IMD/ICAR advisories.",
   "crops": [
     {
       "id": "potato",
       "name_en": "Potato",
       "name_hi": "आलू",
       "enabled": true,
-      "notes": "MVP crop implemented with fixed rules and IMD-aligned light evening irrigation guidance."
+      "verification_status": "to be verified against IMD or ICAR potato advisories",
+      "notes": "MVP crop with IMD-aligned light evening irrigation guidance; numeric thresholds still require IMD/ICAR-CPRI verification."
     },
     {
       "id": "mustard",
-      "name_en": "Mustard (planned)",
-      "name_hi": "सरसों (आगामी)",
-      "enabled": false,
-      "notes": "Placeholder structure for future expansion after advisory verification."
+      "name_en": "Mustard",
+      "name_hi": "सरसों",
+      "enabled": true,
+      "verification_status": "to be verified against IMD/ICAR",
+      "advisory_reference": "IMD Agromet & ICAR cold-wave/frost advisories mention light evening irrigation and field scouting for frost-sensitive flowering/pod-formation mustard; exact temperature thresholds and wording remain to be verified against IMD/ICAR.",
+      "notes_en": "Mustard thresholds and advice lines are unverified hackathon assumptions — to be verified against IMD/ICAR.",
+      "notes_hi": "सरसों की सीमाएं और सलाह पंक्तियां अभी प्रारंभिक अनुमान हैं — इन्हें IMD/ICAR सलाह से सत्यापित करना बाकी है।"
     },
     {
       "id": "wheat",

@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import sys
 import unittest
+import urllib.error
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
@@ -71,6 +72,42 @@ class TestWeatherModule(unittest.TestCase):
         called_url = mock_urlopen.call_args[0][0].full_url
         self.assertIn("soil_temperature_0cm", called_url)
         self.assertIn("dew_point_2m", called_url)
+
+    @patch("src.weather.time.sleep")
+    @patch("src.weather.urllib.request.urlopen")
+    def test_fetch_forecast_retries_once_and_succeeds(self, mock_urlopen: MagicMock, mock_sleep: MagicMock) -> None:
+        sample = {
+            "latitude": 28.98,
+            "longitude": 77.71,
+            "timezone": "Asia/Kolkata",
+            "hourly": {
+                "time": ["2025-01-12T20:00", "2025-01-13T05:00"],
+                "temperature_2m": [6.5, 2.2],
+                "dew_point_2m": [4.0, 1.1],
+                "relative_humidity_2m": [80, 91],
+                "wind_speed_10m": [5.0, 3.0],
+                "cloud_cover": [10, 0],
+                "soil_temperature_0cm": [5.0, 1.0],
+            },
+        }
+        mock_resp = MagicMock()
+        mock_resp.read.return_value = json.dumps(sample).encode("utf-8")
+        mock_resp.__enter__.return_value = mock_resp
+        mock_urlopen.side_effect = [urllib.error.URLError("temporary timeout"), mock_resp]
+
+        result = fetch_forecast(28.9845, 77.7064, max_attempts=2, retry_delay_s=0.1)
+        self.assertEqual(mock_urlopen.call_count, 2)
+        mock_sleep.assert_called_once()
+        self.assertEqual(result["source"], "open-meteo")
+
+    @patch("src.weather.time.sleep")
+    @patch("src.weather.urllib.request.urlopen")
+    def test_fetch_forecast_raises_after_2_failed_attempts(self, mock_urlopen: MagicMock, mock_sleep: MagicMock) -> None:
+        mock_urlopen.side_effect = urllib.error.URLError("connection reset")
+        with self.assertRaises(RuntimeError) as ctx:
+            fetch_forecast(28.9845, 77.7064, max_attempts=2, retry_delay_s=0.1)
+        self.assertEqual(mock_urlopen.call_count, 2)
+        self.assertIn("2 attempts", str(ctx.exception))
 
     def test_demo_forecast_flagged_clearly(self) -> None:
         demo = load_demo_forecast()

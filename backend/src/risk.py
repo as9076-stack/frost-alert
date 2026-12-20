@@ -333,8 +333,9 @@ def evaluate_frost_risk(
         "is_demo": bool(forecast.get("is_demo", False)),
         "demo_label": forecast.get("demo_label"),
         "thresholds_version": global_cfg.get("version", "unknown"),
-        "thresholds_status": global_cfg.get(
-            "_source_status", "to be verified against IMD or ICAR potato advisories"
+        "thresholds_status": crop_cfg.get(
+            "_source_status",
+            global_cfg.get("_source_status", "to be verified against IMD or ICAR advisories"),
         ),
         "disclaimer_en": DISCLAIMER_EN,
         "disclaimer_hi": DISCLAIMER_HI,

@@ -27,6 +27,22 @@ class TestAdviceModule(unittest.TestCase):
             sentences = [s for s in advice["text_hi"].split("।") if s.strip()]
             self.assertLessEqual(len(sentences), 3)
 
+    def test_mustard_templates_marked_for_verification(self) -> None:
+        for level in ("HIGH", "MEDIUM", "LOW"):
+            advice = build_advice(
+                {"level": level, "min_temp_c": 1.8, "min_temp_hour_hi": "सुबह 5 बजे"},
+                crop="mustard",
+                language="hi",
+            )
+            self.assertEqual(advice["crop"], "mustard")
+            self.assertEqual(advice["verification_status"], "to be verified against IMD/ICAR")
+            self.assertIn("सरसों", advice["text_hi"])
+            if level in ("HIGH", "MEDIUM"):
+                self.assertIn("हल्की सिंचाई", advice["text_hi"])
+                self.assertIn("light evening irrigation", advice["text_en"].lower())
+            self.assertIn("IMD/ICAR", advice["verification_note_hi"])
+            self.assertIn("to be verified against IMD/ICAR", advice["verification_note_en"])
+
     def test_low_hindi_does_not_push_urgent_irrigation(self) -> None:
         advice = build_advice({"level": "LOW", "min_temp_c": 11.0, "min_temp_hour_hi": "सुबह 5 बजे"})
         self.assertEqual(advice["level"], "LOW")

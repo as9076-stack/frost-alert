@@ -41,11 +41,12 @@ def send_telegram_alert(
     if level not in ("MEDIUM", "HIGH"):
         return {"sent": False, "reason": f"Skipped because risk level is {level}."}
 
-    token = (bot_token or os.getenv("TELEGRAM_BOT_TOKEN", "")).strip()
-    target_chat = (chat_id or os.getenv("TELEGRAM_CHAT_ID", "")).strip()
-    if not token or not target_chat:
+    token = (bot_token if bot_token is not None else os.getenv("TELEGRAM_BOT_TOKEN", "")).strip()
+    target_chat = (chat_id if chat_id is not None else os.getenv("TELEGRAM_CHAT_ID", "")).strip()
+    if not token or token.lower() == "none" or not target_chat or target_chat.lower() == "none":
         return {
             "sent": False,
+            "skipped": True,
             "reason": "TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID not configured.",
         }
 
